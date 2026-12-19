@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shipify - Products</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      margin-top: 100px;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>{{storeName}} Products</h1>
+
+  <p><a href="/dashboard">Back to dashboard</a></p>
+
+  <ul style="list-style:none; padding:0">{{productList}}</ul>
+
+  <form method="POST" action="/products/add">
+    <input type="text" name="name" placeholder="Product name" required>
+    <input type="number" name="price" placeholder="Price" step="0.01" required>
+    <input type="text" name="image" placeholder="Image URL">
+    <button type="submit">Add Product</button>
+  </form>
+
+  <footer>Made with Shipify | <a href="/terms.html">Terms of Service</a> | <a href="/privacy.html">Privacy Policy</a></footer>
+</body>
+</html>

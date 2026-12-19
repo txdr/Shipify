@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shipify - Store Name</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      margin-top: 100px;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Name your store</h1>
+  <p id="error"></p>
+
+  <form method="POST" action="/store-name">
+    <input type="text" name="storeName" placeholder="Store name" required minlength="3" maxlength="30"><br>
+    <button type="submit">Continue</button>
+  </form>
+
+  <script>
+    if (location.search.includes("error=length")) {
+      document.getElementById("error").textContent = "Store name must be between 3 and 30 characters";
+    }
+  </script>
+</body>
+</html>

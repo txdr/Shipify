@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shipify - Store Designer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    #sections {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .section {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin: 5px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .plus-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .plus {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid #333;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .menu {
+      display: none;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 32px;
+      background: #fff;
+      border: 1px solid #ccc;
+      z-index: 10;
+    }
+
+    .menu button {
+      display: block;
+      width: 100%;
+      border: none;
+      background: #fff;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    .menu button:hover {
+      background: #eee;
+    }
+
+    .section button {
+      margin-left: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <a href="/dashboard"><button>Back</button></a>
+    <button id="lockBtn" onclick="toggleLock()">Lock Store</button>
+    <button onclick="save()">Save</button>
+  </div>
+
+  <div id="sections"></div>
+
+  <script>
+    let sections = [];
+    let products = [];
+    let locked = false;
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    async function load() {
+      const res = await fetch("/api/store");
+      const data = await res.json();
+      sections = data.sections || [];
+      products = data.products || [];
+      locked = data.locked || false;
+      updateLockBtn();
+      render();
+    }
+
+    function updateLockBtn() {
+      document.getElementById("lockBtn").textContent = locked ? "Unlock Store" : "Lock Store";
+    }
+
+    async function toggleLock() {
+      locked = !locked;
+      updateLockBtn();
+      await fetch("/api/lock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ locked }),
+      });
+    }
+
+    function render() {
+      let html = "";
+      for (let i = 0; i <= sections.length; i++) {
+        html += plusHtml(i);
+        if (i < sections.length) {
+          html += sectionHtml(sections[i], i);
+        }
+      }
+      document.getElementById("sections").innerHTML = html;
+    }
+
+    function plusHtml(i) {
+      return `
+        <div class="plus-wrap">
+          <button class="plus" onclick="toggleMenu(${i})">+</button>
+          <div class="menu" id="menu-${i}">
+            <button onclick="addSection(${i}, 'title')">Title</button>
+            <button onclick="addSection(${i}, 'description')">Description</button>
+            <button onclick="addSection(${i}, 'products')">Product selection</button>
+            <button onclick="addSection(${i}, 'spacer')">Space</button>
+          </div>
+        </div>`;
+    }
+
+    function sectionHtml(s, i) {
+      let content = "";
+
+      if (s.type === "title") {
+        content = `<b onclick="editSection(${i})">${escapeHtml(s.text)}</b>`;
+      } else if (s.type === "description") {
+        content = `<span onclick="editSection(${i})">${escapeHtml(s.text)}</span>`;
+      } else if (s.type === "products") {
+        const names = products
+          .map((p) => (p.image ? `<img src="${escapeHtml(p.image)}" width="40"> ` : "") + escapeHtml(p.name))
+          .join(", ");
+        content = `<span>Products: ${names || "none"}</span>`;
+      } else if (s.type === "spacer") {
+        content = `<span onclick="editSection(${i})">${escapeHtml(s.height)}px space</span>`;
+      }
+
+      return `
+        <div class="section">
+          ${content}
+          <button onclick="deleteSection(${i})">Delete</button>
+        </div>`;
+    }
+
+    function toggleMenu(i) {
+      const menu = document.getElementById("menu-" + i);
+      menu.style.display = menu.style.display === "block" ? "none" : "block";
+    }
+
+    function addSection(i, type) {
+      let s = { type };
+      if (type === "title") s.text = "Title";
+      if (type === "description") s.text = "Description";
+      if (type === "spacer") s.height = 50;
+      sections.splice(i, 0, s);
+      render();
+    }
+
+    function deleteSection(i) {
+      sections.splice(i, 1);
+      render();
+    }
+
+    function editSection(i) {
+      const s = sections[i];
+
+      if (s.type === "spacer") {
+        const val = prompt("Height in pixels", s.height);
+        if (val !== null) {
+          s.height = Number(val) || 0;
+          render();
+        }
+      } else {
+        const val = prompt("Edit text", s.text);
+        if (val !== null) {
+          s.text = val;
+          render();
+        }
+      }
+    }
+
+    async function save() {
+      await fetch("/api/sections", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sections }),
+      });
+      alert("Saved!");
+    }
+
+    load();
+  </script>
+</body>
+</html>

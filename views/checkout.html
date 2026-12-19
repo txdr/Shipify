@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{storeName}} - Checkout</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      border-bottom: 1px solid #ccc;
+      margin: -20px -20px 20px;
+    }
+
+    .cart-link {
+      text-decoration: none;
+      color: #000;
+    }
+
+    .store {
+      max-width: 600px;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    input, button {
+      padding: 6px 10px;
+      margin: 5px;
+    }
+
+    footer {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span>{{storeName}}</span>
+    <a class="cart-link" href="/stores/{{storeUrl}}/cart"><button>Cart (<span id="cartCount">0</span>)</button></a>
+  </div>
+
+</button>  <div class="store">
+    <h1>Checkout</h1>
+    <ul id="cart" style="list-style:none; padding:0"></ul>
+    <p id="total"></p>
+
+    <form method="POST" action="/stores/{{storeUrl}}/checkout" onsubmit="return prepareForm()">
+      <input type="text" name="name" placeholder="Name" required><br>
+      <input type="text" name="country" placeholder="Country" required><br>
+      <input type="text" name="state" placeholder="State" required><br>
+      <input type="text" name="city" placeholder="City" required><br>
+      <input type="text" name="address" placeholder="Address" required><br>
+      <input type="text" name="zip" placeholder="ZIP" required><br>
+      <input type="hidden" name="cart" id="cartInput">
+      <button type="submit">Pay</button>
+    </form>
+  </div>
+
+  <footer>Made with Shipify | <a href="/terms.html">Terms of Service</a> | <a href="/privacy.html">Privacy Policy</a></footer>
+
+  <script>
+    const storeName = {{storeNameJson}};
+    let cart = JSON.parse(localStorage.getItem("cart_" + storeName) || "[]");
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showCart() {
+      let html = "";
+      let total = 0;
+      for (let i = 0; i < cart.length; i++) {
+        const p = cart[i];
+        total += Number(p.price) || 0;
+        html += "<li>" + escapeHtml(p.name) + " - $" + escapeHtml(p.price) + "</li>";
+      }
+      document.getElementById("cart").innerHTML = html || "<li>Your cart is empty</li>";
+      document.getElementById("total").textContent = "Total: $" + total.toFixed(2);
+      document.getElementById("cartCount").textContent = cart.length;
+    }
+
+    function prepareForm() {
+      if (cart.length === 0) {
+        alert("Your cart is empty");
+        return false;
+      }
+      document.getElementById("cartInput").value = JSON.stringify(cart);
+      return true;
+    }
+
+    showCart();
+  </script>
+</body>
+</html>

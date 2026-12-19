@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{storeName}}</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      border-bottom: 1px solid #ccc;
+      margin: -20px -20px 20px;
+    }
+
+    .cart-link {
+      text-decoration: none;
+      color: #000;
+      font-size: 20px;
+    }
+
+    #cartCount {
+      background: #eee;
+      border-radius: 10px;
+      padding: 0 6px;
+      font-size: 14px;
+    }
+
+    .store {
+      max-width: 600px;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    footer {
+      margin-top: 20px;
+    }
+
+    .store button {
+      padding: 6px 12px;
+      margin: 5px;
+    }
+
+    .products {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .products li {
+      border: 1px solid #ccc;
+      padding: 10px;
+    }
+
+    .products img {
+      width: 100px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span>{{storeName}}</span>
+    <a class="cart-link" href="/stores/{{storeUrl}}/cart"><button>Cart (<span id="cartCount">0</span>)</button></a>
+  </div>
+
+  <div class="store">
+    {{content}}
+  </div>
+
+  <footer>Made with Shipify | <a href="/terms.html">Terms of Service</a> | <a href="/privacy.html">Privacy Policy</a></footer>
+
+  <script>
+    const storeProducts = {{productsJson}};
+    const storeName = {{storeNameJson}};
+    let cart = JSON.parse(localStorage.getItem("cart_" + storeName) || "[]");
+
+    function saveCart() {
+      localStorage.setItem("cart_" + storeName, JSON.stringify(cart));
+    }
+
+    function addToCart(i) {
+      const p = storeProducts[i];
+      cart.push({ name: p.name, price: Number(p.price), image: p.image || "" });
+      saveCart();
+      showCart();
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showCart() {
+      document.getElementById("cartCount").textContent = cart.length;
+    }
+
+    showCart();
+  </script>
+</body>
+</html>

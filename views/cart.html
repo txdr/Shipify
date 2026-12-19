@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{storeName}} - Cart</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      border-bottom: 1px solid #ccc;
+      margin: -20px -20px 20px;
+    }
+
+    #cartCount {
+      background: #eee;
+      border-radius: 10px;
+      padding: 0 6px;
+      font-size: 14px;
+    }
+
+    .store {
+      max-width: 600px;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    footer {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="/stores/{{storeUrl}}">Back to store</a>
+    <span>Cart (<span id="cartCount">0</span>)</span>
+  </div>
+
+  <div class="store">
+    <h1>Cart</h1>
+    <ul id="cart" style="list-style:none; padding:0"></ul>
+    <p id="total"></p>
+    <a href="/stores/{{storeUrl}}/checkout"><button>Checkout</button></a>
+  </div>
+
+  <footer>Made with Shipify | <a href="/terms.html">Terms of Service</a> | <a href="/privacy.html">Privacy Policy</a></footer>
+
+  <script>
+    const storeName = {{storeNameJson}};
+    let cart = JSON.parse(localStorage.getItem("cart_" + storeName) || "[]");
+
+    function saveCart() {
+      localStorage.setItem("cart_" + storeName, JSON.stringify(cart));
+    }
+
+    function removeFromCart(i) {
+      cart.splice(i, 1);
+      saveCart();
+      showCart();
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showCart() {
+      let html = "";
+      let total = 0;
+      for (let i = 0; i < cart.length; i++) {
+        const p = cart[i];
+        total += p.price;
+        html += "<li>" + escapeHtml(p.name) + " - $" + escapeHtml(p.price) + " <button onclick='removeFromCart(" + i + ")'>Remove</button></li>";
+      }
+      document.getElementById("cart").innerHTML = html || "<li>Your cart is empty</li>";
+      document.getElementById("total").textContent = "Total: $" + total.toFixed(2);
+      document.getElementById("cartCount").textContent = cart.length;
+    }
+
+    showCart();
+  </script>
+</body>
+</html>

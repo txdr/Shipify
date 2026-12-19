@@ -1,0 +1,73 @@
+[
+  {
+    "username": "test123",
+    "password": "257f06c6d78d7469eb9d3df5de30bfa1094efa8c43d007e098f2e76b7a3ec45e",
+    "salt": "506425f677ea551a0cdca4fa35cd7319",
+    "store": {
+      "name": "Apple Store",
+      "products": [
+        {
+          "name": "Apple",
+          "price": "0.99",
+          "image": "https://hips.hearstapps.com/hmg-prod/images/red-fresh-apple-isolated-on-white-background-royalty-free-image-1627314996.jpg?crop=1.00xw:0.923xh;0,0.0486xh"
+        },
+        {
+          "name": "Pear",
+          "price": "1.55",
+          "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwzQmUKBhT59XAjrju0F8tgJc9hBSpt_EXFS1AFTOi6GINCKznY4zTcOA&s=10"
+        },
+        {
+          "name": "Cucumber",
+          "price": "2.20",
+          "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTUIHyPiItTS8wv-92-ye8f1Lb7aUxp_XUH5JELttn_KZ2vZ-V1uBgyA1St&s=10"
+        }
+      ],
+      "sections": [
+        {
+          "type": "title",
+          "text": "Welcome to the Apple Store!"
+        },
+        {
+          "type": "description",
+          "text": "Select the product you would like to purchase below!"
+        },
+        {
+          "type": "products"
+        },
+        {
+          "type": "spacer",
+          "height": 100
+        },
+        {
+          "type": "description",
+          "text": "Thank you for shopping with the Apple Store!"
+        }
+      ],
+      "orders": [
+        {
+          "number": 1,
+          "name": "Taylor",
+          "address": "Address Ln, City Test, State Test 53000, United States",
+          "items": [
+            {
+              "name": "Apple",
+              "price": 0.99
+            },
+            {
+              "name": "Pear",
+              "price": 1.55
+            },
+            {
+              "name": "Pear",
+              "price": 1.55
+            }
+          ],
+          "total": 4.09,
+          "fulfilled": true
+        }
+      ],
+      "nextOrderNumber": 1
+    },
+    "token": "e56ac3b0a106089987d7d139660275c0"
+  }
+]

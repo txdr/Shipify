@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shipify - Dashboard</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1 {
+      margin-top: 100px;
+    }
+
+    footer {
+      margin-top: auto;
+      padding-top: 20px;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>{{storeName}} Dashboard</h1>
+
+  <div class="tabs">
+    <a href="/dashboard/products"><button>Products</button></a>
+    <a href="/dashboard/orders"><button>Orders</button></a>
+  </div>
+
+  <a href="/designer.html"><button>Store Designer</button></a>
+  {{viewLink}}
+
+  <footer>Made with Shipify | <a href="/terms.html">Terms of Service</a> | <a href="/privacy.html">Privacy Policy</a></footer>
+</body>
+</html>
